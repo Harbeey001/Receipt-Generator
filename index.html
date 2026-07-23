@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReceiptPro — Enterprise Document Studio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <style>
+        :root {
+            --color-bg-primary: #f8fafc;
+            --color-bg-secondary: #f1f5f9;
+            --color-bg-tertiary: #e2e8f0;
+            --color-surface: #ffffff;
+            --color-text-primary: #0f172a;
+            --color-text-secondary: #475569;
+            --color-text-tertiary: #94a3b8;
+            --color-text-muted: #64748b;
+            --color-text-inverse: #f8fafc;
+            --color-border: #e2e8f0;
+            --color-border-light: #f1f5f9;
+            --color-border-focus: #3b82f6;
+            --color-brand: #3b82f6;
+            --color-brand-light: #dbeafe;
+            --color-brand-dark: #1d4ed8;
+            --color-success: #10b981;
+            --color-success-light: #d1fae5;
+            --color-warning: #f59e0b;
+            --color-warning-light: #fef3c7;
+            --color-danger: #ef4444;
+            --color-danger-light: #fee2e2;
+            --color-danger-dark: #dc2626;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-serif: 'Playfair Display', Georgia, serif;
+            --font-mono: 'SF Mono', 'Fira Code', monospace;
+            --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+            --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+            --space-12: 3rem; --space-16: 4rem;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+            --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+            --radius-xl: 1rem; --radius-2xl: 1.5rem; --radius-full: 9999px;
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+            --z-base: 1; --z-dropdown: 100; --z-sticky: 200;
+            --z-modal: 300; --z-tooltip: 400; --z-toast: 500;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+        body { font-family: var(--font-sans); background-color: var(--color-bg-primary); color: var(--color-text-primary); line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--color-text-tertiary); border-radius: var(--radius-full); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+        *:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+        .text-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .app-shell { display: flex; min-height: 100vh; position: relative; }
+
+        .sidebar { width: 420px; min-width: 420px; background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); color: var(--color-text-inverse); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: var(--z-sticky); overflow: hidden; transition: transform var(--transition-slow); }
+        .sidebar-header { padding: var(--space-6) var(--space-6) var(--space-4); border-bottom: 1px solid rgba(255,255,255,0.06); flex-shrink: 0; }
+        .sidebar-brand { display: flex; align-items: center; gap: var(--space-3); }
+        .sidebar-brand-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--color-brand), var(--color-brand-dark)); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+        .sidebar-brand-icon i { color: white; width: 20px; height: 20px; }
+        .sidebar-brand-text h1 { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 700; color: #ffffff; letter-spacing: -0.02em; line-height: 1.2; }
+        .sidebar-brand-text p { font-size: 0.75rem; color: var(--color-text-tertiary); margin-top: 2px; font-weight: 400; }
+        .sidebar-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: var(--space-4) var(--space-6) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
+        .sidebar-footer { padding: var(--space-4) var(--space-6); border-top: 1px solid rgba(255,255,255,0.06); background: rgba(0,0,0,0.15); flex-shrink: 0; }
+
+        .sidebar-toggle { display: none; position: fixed; bottom: var(--space-6); right: var(--space-6); z-index: var(--z-modal); width: 56px; height: 56px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--color-brand), var(--color-brand-dark)); border: none; color: white; cursor: pointer; box-shadow: var(--shadow-xl); transition: transform var(--transition-fast), box-shadow var(--transition-fast); align-items: center; justify-content: center; }
+        .sidebar-toggle:hover { transform: translateY(-2px); box-shadow: 0 20px 40px rgba(59, 130, 246, 0.4); }
+        .sidebar-toggle:active { transform: scale(0.95); }
+
+        .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: var(--radius-xl); overflow: hidden; transition: border-color var(--transition-base), box-shadow var(--transition-base); }
+        .card:hover { border-color: rgba(255,255,255,0.1); }
+        .card-header { padding: var(--space-4) var(--space-5); display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; transition: background var(--transition-fast); }
+        .card-header:hover { background: rgba(255,255,255,0.02); }
+        .card-header-left { display: flex; align-items: center; gap: var(--space-3); }
+        .card-header-icon { width: 32px; height: 32px; border-radius: var(--radius-md); background: rgba(59, 130, 246, 0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .card-header-icon i { width: 16px; height: 16px; color: var(--color-brand); }
+        .card-header-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #e2e8f0; }
+        .card-header-toggle { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--color-text-tertiary); transition: transform var(--transition-base); }
+        .card-header-toggle.rotated { transform: rotate(180deg); }
+        .card-body { padding: 0 var(--space-5) var(--space-5); display: none; animation: slideDown 0.2s ease-out; }
+        .card-body.open { display: block; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-group { margin-bottom: var(--space-4); }
+        .form-group:last-child { margin-bottom: 0; }
+        .form-label { display: block; font-size: 0.75rem; font-weight: 600; color: #cbd5e1; margin-bottom: var(--space-2); letter-spacing: 0.02em; }
+        .form-input, .form-select, .form-textarea { width: 100%; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); color: #f1f5f9; padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); font-size: 0.875rem; font-family: var(--font-sans); transition: all var(--transition-fast); outline: none; }
+        .form-input::placeholder, .form-textarea::placeholder { color: var(--color-text-tertiary); }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--color-brand); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15), 0 0 0 1px rgba(59, 130, 246, 0.3); background: rgba(15, 23, 42, 0.8); }
+        .form-input:hover, .form-select:hover, .form-textarea:hover { border-color: rgba(255,255,255,0.15); }
+        .form-input:disabled, .form-select:disabled { opacity: 0.5; cursor: not-allowed; }
+        .form-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 40px; }
+        .form-textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+        .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-3); }
+
+        .color-input-wrapper { display: flex; align-items: center; gap: var(--space-3); }
+        .color-input-wrapper input[type="color"] { width: 44px; height: 44px; border: 2px solid rgba(255,255,255,0.1); border-radius: var(--radius-md); background: transparent; cursor: pointer; padding: 2px; flex-shrink: 0; }
+        .color-input-wrapper input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        .color-input-wrapper input[type="color"]::-webkit-color-swatch { border-radius: var(--radius-sm); border: none; }
+        .color-input-value { font-family: var(--font-mono); font-size: 0.8rem; color: var(--color-text-tertiary); text-transform: uppercase; }
+
+        .file-input-wrapper { position: relative; }
+        .file-input-wrapper input[type="file"] { position: absolute; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+        .file-input-trigger { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); background: rgba(255,255,255,0.03); border: 2px dashed rgba(255,255,255,0.1); border-radius: var(--radius-lg); color: var(--color-text-tertiary); font-size: 0.8rem; font-weight: 500; transition: all var(--transition-fast); cursor: pointer; }
+        .file-input-trigger:hover { border-color: var(--color-brand); color: var(--color-brand); background: rgba(59, 130, 246, 0.05); }
+        .file-input-trigger i { width: 16px; height: 16px; }
+        .file-input-preview { margin-top: var(--space-3); display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); background: rgba(255,255,255,0.03); border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.06); }
+        .file-input-preview img { width: 40px; height: 40px; object-fit: contain; border-radius: var(--radius-sm); background: rgba(255,255,255,0.05); }
+        .file-input-preview span { font-size: 0.75rem; color: var(--color-text-tertiary); flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .file-input-preview button { background: none; border: none; color: var(--color-danger); cursor: pointer; padding: 4px; border-radius: var(--radius-sm); transition: background var(--transition-fast); }
+        .file-input-preview button:hover { background: var(--color-danger-light); }
+        .file-input-preview button i { width: 14px; height: 14px; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-3) var(--space-5); border: none; border-radius: var(--radius-lg); font-family: var(--font-sans); font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: all var(--transition-fast); white-space: nowrap; position: relative; overflow: hidden; }
+        .btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, transparent 100%); opacity: 0; transition: opacity var(--transition-fast); }
+        .btn:hover::after { opacity: 1; }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn i { width: 16px; height: 16px; flex-shrink: 0; }
+        .btn-primary { background: linear-gradient(135deg, var(--color-brand), var(--color-brand-dark)); color: white; box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35); }
+        .btn-primary:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45); transform: translateY(-1px); }
+        .btn-success { background: linear-gradient(135deg, var(--color-success), #059669); color: white; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); }
+        .btn-success:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); transform: translateY(-1px); }
+        .btn-secondary { background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); }
+        .btn-secondary:hover:not(:disabled) { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.15); }
+        .btn-danger { background: linear-gradient(135deg, var(--color-danger), var(--color-danger-dark)); color: white; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3); }
+        .btn-danger:hover:not(:disabled) { box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4); transform: translateY(-1px); }
+        .btn-ghost { background: transparent; color: var(--color-text-tertiary); }
+        .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.05); color: #e2e8f0; }
+        .btn-sm { padding: var(--space-2) var(--space-3); font-size: 0.75rem; }
+        .btn-lg { padding: var(--space-4) var(--space-6); font-size: 1rem; }
+        .btn-block { width: 100%; }
+        .btn-group { display: flex; gap: var(--space-2); }
+        .btn-group .btn { flex: 1; }
+
+        .item-list { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-4); }
+        .item-row { display: grid; grid-template-columns: 1fr 60px 90px 90px 36px; gap: var(--space-2); align-items: center; padding: var(--space-3); background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: var(--radius-md); transition: all var(--transition-fast); }
+        .item-row:hover { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); }
+        .item-row-desc { font-size: 0.8rem; color: #e2e8f0; font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .item-row-qty, .item-row-price, .item-row-subtotal { font-size: 0.8rem; color: #94a3b8; text-align: right; font-family: var(--font-mono); }
+        .item-row-subtotal { color: #e2e8f0; font-weight: 600; }
+        .item-row-delete { background: none; border: none; color: var(--color-danger); cursor: pointer; padding: var(--space-1); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; transition: background var(--transition-fast); }
+        .item-row-delete:hover { background: var(--color-danger-light); }
+        .item-row-delete i { width: 14px; height: 14px; }
+        .item-empty { text-align: center; padding: var(--space-8); color: var(--color-text-tertiary); font-size: 0.85rem; font-style: italic; }
+
+        .history-search { margin-bottom: var(--space-3); }
+        .history-list { list-style: none; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-2); }
+        .history-item { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: var(--radius-md); transition: all var(--transition-fast); cursor: pointer; }
+        .history-item:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.1); }
+        .history-item-icon { width: 36px; height: 36px; border-radius: var(--radius-md); background: rgba(59, 130, 246, 0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .history-item-icon i { width: 16px; height: 16px; color: var(--color-brand); }
+        .history-item-info { flex: 1; min-width: 0; }
+        .history-item-info strong { display: block; font-size: 0.8rem; color: #e2e8f0; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .history-item-info small { font-size: 0.7rem; color: var(--color-text-tertiary); }
+        .history-item-actions { display: flex; gap: var(--space-1); opacity: 0; transition: opacity var(--transition-fast); }
+        .history-item:hover .history-item-actions { opacity: 1; }
+        .history-item-actions button { background: none; border: none; color: var(--color-text-tertiary); cursor: pointer; padding: 6px; border-radius: var(--radius-sm); transition: all var(--transition-fast); display: flex; align-items: center; justify-content: center; }
+        .history-item-actions button:hover { background: rgba(255,255,255,0.1); color: #e2e8f0; }
+        .history-item-actions button.danger:hover { background: var(--color-danger-light); color: var(--color-danger); }
+        .history-item-actions button i { width: 14px; height: 14px; }
+        .history-empty { text-align: center; padding: var(--space-6); color: var(--color-text-tertiary); font-size: 0.8rem; }
+
+        .main-workspace { margin-left: 420px; flex: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: var(--space-8) var(--space-6); overflow-y: auto; }
+        .workspace-header { width: 100%; max-width: 900px; display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-6); }
+        .workspace-header h2 { font-size: 1.1rem; font-weight: 700; color: var(--color-text-primary); display: flex; align-items: center; gap: var(--space-2); }
+        .workspace-header h2 i { width: 20px; height: 20px; color: var(--color-brand); }
+        .workspace-actions { display: flex; gap: var(--space-2); }
+        .workspace-actions .btn { padding: var(--space-2) var(--space-4); font-size: 0.8rem; }
+
+        .document-wrapper { width: 100%; max-width: 900px; background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: var(--shadow-2xl); overflow: hidden; position: relative; }
+        .document-wrapper::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--color-brand), var(--color-brand-dark)); }
+
+        #receipt-print-canvas { background: #ffffff; color: #0f172a; padding: 48px; font-family: var(--font-sans); position: relative; }
+        .receipt-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 2px solid #f1f5f9; }
+        .receipt-brand { flex: 1; }
+        .receipt-brand-logo { max-height: 60px; max-width: 160px; object-fit: contain; margin-bottom: 8px; }
+        .receipt-brand-name { font-family: var(--font-serif); font-size: 1.6rem; font-weight: 800; color: #0f172a; margin: 0 0 4px 0; letter-spacing: -0.02em; line-height: 1.2; }
+        .receipt-brand-sub { font-size: 0.8rem; color: #64748b; margin: 0; line-height: 1.5; max-width: 300px; }
+        .receipt-meta { text-align: right; }
+        .receipt-doc-type { font-size: 1.1rem; font-weight: 800; color: var(--color-brand); margin: 0 0 6px 0; letter-spacing: 0.5px; text-transform: uppercase; }
+        .receipt-serial { font-family: var(--font-mono); font-size: 0.8rem; color: #64748b; margin: 0 0 8px 0; font-weight: 600; }
+        .receipt-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: var(--radius-full); font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .receipt-status.paid { background: #dcfce7; color: #166534; }
+        .receipt-status.pending { background: #fef9c3; color: #854d0e; }
+        .receipt-status.overdue { background: #fee2e2; color: #991b1b; }
+        .receipt-status i { width: 12px; height: 12px; }
+
+        .receipt-info-strip { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-lg); padding: 20px; margin-bottom: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .receipt-info-block label { font-size: 0.65rem; text-transform: uppercase; color: #94a3b8; font-weight: 700; letter-spacing: 0.08em; display: block; margin-bottom: 4px; }
+        .receipt-info-block .value { font-size: 0.9rem; color: #0f172a; font-weight: 600; }
+        .receipt-info-block .sub-value { font-size: 0.75rem; color: #94a3b8; margin-top: 2px; }
+        .receipt-info-block.right { text-align: right; }
+
+        .receipt-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 28px; }
+        .receipt-table thead th { padding: 12px 10px; text-align: left; font-size: 0.7rem; text-transform: uppercase; color: #0f172a; border-bottom: 2px solid #0f172a; font-weight: 800; letter-spacing: 0.05em; }
+        .receipt-table thead th.numeric { text-align: right; }
+        .receipt-table thead th.center { text-align: center; }
+        .receipt-table tbody td { padding: 14px 10px; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; color: #334155; }
+        .receipt-table tbody td.numeric { text-align: right; font-family: var(--font-mono); }
+        .receipt-table tbody td.center { text-align: center; font-weight: 700; color: #0f172a; }
+        .receipt-table tbody tr:last-child td { border-bottom: 2px solid #e2e8f0; }
+        .receipt-table tbody tr:nth-child(even) { background: #fafafa; }
+        .receipt-table .empty-state { text-align: center; padding: 40px; color: #94a3b8; font-style: italic; }
+
+        .receipt-summary { display: flex; justify-content: space-between; align-items: flex-start; border-top: 1px solid #e2e8f0; padding-top: 24px; gap: 40px; }
+        .receipt-notes { flex: 1; max-width: 45%; }
+        .receipt-notes label { font-size: 0.65rem; text-transform: uppercase; color: #94a3b8; font-weight: 700; letter-spacing: 0.08em; display: block; margin-bottom: 6px; }
+        .receipt-notes p { font-size: 0.8rem; color: #64748b; line-height: 1.7; white-space: pre-wrap; }
+        .receipt-totals { width: 280px; flex-shrink: 0; }
+        .receipt-totals-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 0.8rem; color: #64748b; }
+        .receipt-totals-row.discount { color: #ef4444; }
+        .receipt-totals-row.grand-total { border-top: 2px solid #0f172a; margin-top: 8px; padding-top: 12px; }
+        .receipt-totals-row.grand-total .label { font-size: 0.9rem; font-weight: 700; color: #0f172a; }
+        .receipt-totals-row.grand-total .amount { font-size: 1.4rem; font-weight: 800; color: #0f172a; font-family: var(--font-mono); }
+        .receipt-totals-row .amount { font-family: var(--font-mono); font-weight: 600; }
+
+        .receipt-footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: center; }
+        .receipt-footer p { font-size: 0.7rem; color: #94a3b8; line-height: 1.6; }
+        .receipt-footer .stamp { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-full); font-size: 0.7rem; color: #64748b; font-weight: 600; }
+        .receipt-footer .stamp i { width: 14px; height: 14px; color: var(--color-success); }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: var(--space-4); opacity: 0; visibility: hidden; transition: all var(--transition-base); }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal { background: var(--color-surface); border-radius: var(--radius-2xl); box-shadow: var(--shadow-2xl); width: 100%; max-width: 480px; max-height: 90vh; overflow: hidden; display: flex; flex-direction: column; transform: scale(0.95) translateY(10px); transition: transform var(--transition-base); }
+        .modal-overlay.active .modal { transform: scale(1) translateY(0); }
+        .modal-header { padding: var(--space-6) var(--space-6) var(--space-4); border-bottom: 1px solid var(--color-border); }
+        .modal-header h3 { font-size: 1.1rem; font-weight: 700; color: var(--color-text-primary); display: flex; align-items: center; gap: var(--space-2); }
+        .modal-header h3 i { width: 20px; height: 20px; color: var(--color-brand); }
+        .modal-header p { font-size: 0.85rem; color: var(--color-text-muted); margin-top: 4px; }
+        .modal-body { padding: var(--space-5) var(--space-6); overflow-y: auto; flex: 1; }
+        .modal-body .form-label { color: var(--color-text-secondary); }
+        .modal-body .form-input, .modal-body .form-select, .modal-body .form-textarea { background: var(--color-bg-primary); border-color: var(--color-border); color: var(--color-text-primary); }
+        .modal-body .form-input:focus, .modal-body .form-select:focus, .modal-body .form-textarea:focus { border-color: var(--color-brand); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .modal-footer { padding: var(--space-4) var(--space-6); border-top: 1px solid var(--color-border); display: flex; justify-content: flex-end; gap: var(--space-3); background: var(--color-bg-primary); }
+
+        .toast-container { position: fixed; top: var(--space-6); right: var(--space-6); z-index: var(--z-toast); display: flex; flex-direction: column; gap: var(--space-3); pointer-events: none; }
+        .toast { background: var(--color-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); padding: var(--space-4) var(--space-5); display: flex; align-items: center; gap: var(--space-3); min-width: 320px; max-width: 420px; pointer-events: all; transform: translateX(120%); transition: transform var(--transition-slow); border-left: 4px solid var(--color-brand); }
+        .toast.show { transform: translateX(0); }
+        .toast.success { border-left-color: var(--color-success); }
+        .toast.error { border-left-color: var(--color-danger); }
+        .toast.warning { border-left-color: var(--color-warning); }
+        .toast-icon { width: 36px; height: 36px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .toast.success .toast-icon { background: var(--color-success-light); }
+        .toast.error .toast-icon { background: var(--color-danger-light); }
+        .toast.warning .toast-icon { background: var(--color-warning-light); }
+        .toast-icon i { width: 18px; height: 18px; }
+        .toast.success .toast-icon i { color: var(--color-success); }
+        .toast.error .toast-icon i { color: var(--color-danger); }
+        .toast.warning .toast-icon i { color: var(--color-warning); }
+        .toast-content { flex: 1; }
+        .toast-content strong { display: block; font-size: 0.9rem; color: var(--color-text-primary); margin-bottom: 2px; }
+        .toast-content span { font-size: 0.8rem; color: var(--color-text-muted); }
+        .toast-close { background: none; border: none; color: var(--color-text-tertiary); cursor: pointer; padding: 4px; border-radius: var(--radius-sm); transition: all var(--transition-fast); display: flex; align-items: center; justify-content: center; }
+        .toast-close:hover { background: var(--color-bg-secondary); color: var(--color-text-primary); }
+        .toast-close i { width: 16px; height: 16px; }
+
+        .loading-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); z-index: var(--z-modal); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4); opacity: 0; visibility: hidden; transition: all var(--transition-base); }
+        .loading-overlay.active { opacity: 1; visibility: visible; }
+        .loading-spinner { width: 48px; height: 48px; border: 3px solid rgba(255,255,255,0.1); border-top-color: var(--color-brand); border-radius: 50%; animation: spin 0.8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text { color: white; font-size: 0.9rem; font-weight: 500; }
+
+        @media (max-width: 1200px) { .sidebar { width: 380px; min-width: 380px; } .main-workspace { margin-left: 380px; } }
+        @media (max-width: 1024px) { .sidebar { transform: translateX(-100%); width: 100%; max-width: 420px; } .sidebar.open { transform: translateX(0); } .main-workspace { margin-left: 0; padding: var(--space-4); } .sidebar-toggle { display: flex; } .workspace-header { padding: 0 var(--space-4); } }
+        @media (max-width: 768px) { #receipt-print-canvas { padding: 24px; } .receipt-header { flex-direction: column; gap: 20px; } .receipt-meta { text-align: left; width: 100%; } .receipt-info-strip { grid-template-columns: 1fr; } .receipt-info-block.right { text-align: left; } .receipt-summary { flex-direction: column; gap: 24px; } .receipt-notes { max-width: 100%; } .receipt-totals { width: 100%; } .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; } .item-row { grid-template-columns: 1fr; gap: var(--space-2); } .item-row-qty, .item-row-price, .item-row-subtotal { text-align: left; } .document-wrapper { border-radius: var(--radius-xl); } }
+        @media (max-width: 480px) { #receipt-print-canvas { padding: 16px; } .receipt-brand-name { font-size: 1.2rem; } .receipt-doc-type { font-size: 0.9rem; } .receipt-table { font-size: 0.75rem; } .receipt-table thead th, .receipt-table tbody td { padding: 8px 6px; } .workspace-header { flex-direction: column; gap: var(--space-3); align-items: flex-start; } .workspace-actions { width: 100%; } .workspace-actions .btn { flex: 1; } }
+
+        @media print { body * { visibility: hidden !important; } #receipt-print-canvas, #receipt-print-canvas * { visibility: visible !important; } #receipt-print-canvas { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; box-shadow: none; } .no-print { display: none !important; } .document-wrapper { box-shadow: none; border-radius: 0; } .document-wrapper::before { display: none; } }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="toast-container" id="toast-container"></div>
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Processing your document...</div>
+    </div>
+
+    <div class="modal-overlay" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-title">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-confirm-title"><i data-lucide="alert-circle"></i><span>Confirm Action</span></h3>
+                <p id="modal-confirm-desc">Are you sure you want to proceed?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-confirm-cancel">Cancel</button>
+                <button class="btn btn-danger" id="modal-confirm-ok">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal-edit" role="dialog" aria-modal="true" aria-labelledby="modal-edit-title">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 id="modal-edit-title"><i data-lucide="edit-3"></i><span>Edit Receipt</span></h3>
+                <p>Modify the receipt details below.</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Client / Customer Name</label>
+                    <input type="text" class="form-input" id="modal-edit-client" placeholder="Customer name">
+                </div>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Payment Status</label>
+                        <select class="form-select" id="modal-edit-status">
+                            <option value="PAID">Paid</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="OVERDUE">Overdue</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Payment Method</label>
+                        <select class="form-select" id="modal-edit-method">
+                            <option value="Bank Transfer">Bank Transfer</option>
+                            <option value="POS / Card">POS / Card</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Online Gateway">Online Gateway</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea class="form-textarea" id="modal-edit-notes" rows="3" placeholder="Add any notes or terms..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-edit-cancel">Cancel</button>
+                <button class="btn btn-primary" id="modal-edit-save">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" role="complementary" aria-label="Control Panel">
+            <header class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="sidebar-brand-icon"><i data-lucide="receipt"></i></div>
+                    <div class="sidebar-brand-text"><h1>ReceiptPro</h1><p>Enterprise Document Studio</p></div>
+                </div>
+            </header>
+            <div class="sidebar-scroll">
+                <div class="card" data-card="brand">
+                    <div class="card-header" onclick="toggleCard('brand')">
+                        <div class="card-header-left">
+                            <div class="card-header-icon"><i data-lucide="building-2"></i></div>
+                            <span class="card-header-title">Store & Brand</span>
+                        </div>
+                        <div class="card-header-toggle" id="toggle-brand"><i data-lucide="chevron-down"></i></div>
+                    </div>
+                    <div class="card-body open" id="card-brand">
+                        <div class="form-group">
+                            <label class="form-label" for="setup-brand-name">Business Name</label>
+                            <input type="text" class="form-input" id="setup-brand-name" value="THE ALABI'S FARM NIGERIA LIMITED" placeholder="Your business name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="setup-brand-sub">Address & Info</label>
+                            <input type="text" class="form-input" id="setup-brand-sub" value="High-Quality Agricultural & Retail Outlets. Lagos & Ibadan, Nigeria." placeholder="Business address">
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="setup-doc-type">Document Type</label>
+                                <select class="form-select" id="setup-doc-type">
+                                    <option value="SALES RECEIPT">Sales Receipt</option>
+                                    <option value="COMMERCIAL INVOICE">Commercial Invoice</option>
+                                    <option value="OFFICIAL QUOTATION">Official Quotation</option>
+                                    <option value="PURCHASE ORDER">Purchase Order</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="setup-currency">Currency</label>
+                                <select class="form-select" id="setup-currency">
+                                    <option value="₦">Naira (₦)</option>
+                                    <option value="$">Dollar ($)</option>
+                                    <option value="£">Pound (£)</option>
+                                    <option value="€">Euro (€)</option>
+                                    <option value="₵">Cedi (₵)</option>
+                                    <option value="₹">Rupee (₹)</option>
+                                    <option value="¥">Yen (¥)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Accent Color</label>
+                                <div class="color-input-wrapper">
+                                    <input type="color" id="setup-theme-color" value="#3b82f6" aria-label="Select accent color">
+                                    <span class="color-input-value" id="theme-color-value">#3B82F6</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Brand Logo</label>
+                                <div class="file-input-wrapper">
+                                    <input type="file" id="setup-brand-logo" accept="image/*" aria-label="Upload brand logo">
+                                    <div class="file-input-trigger" id="logo-trigger"><i data-lucide="upload"></i><span>Upload Logo</span></div>
+                                </div>
+                                <div class="file-input-preview" id="logo-preview" style="display:none;">
+                                    <img id="logo-preview-img" src="" alt="Logo preview">
+                                    <span id="logo-preview-name">logo.png</span>
+                                    <button type="button" id="logo-remove" aria-label="Remove logo"><i data-lucide="x"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" data-card="client">
+                    <div class="card-header" onclick="toggleCard('client')">
+                        <div class="card-header-left">
+                            <div class="card-header-icon"><i data-lucide="user"></i></div>
+                            <span class="card-header-title">Client & Payment</span>
+                        </div>
+                        <div class="card-header-toggle" id="toggle-client"><i data-lucide="chevron-down"></i></div>
+                    </div>
+                    <div class="card-body open" id="card-client">
+                        <div class="form-group">
+                            <label class="form-label" for="form-client-name">Client Name</label>
+                            <input type="text" class="form-input" id="form-client-name" value="Walk-in Customer" placeholder="Customer name">
+                        </div>
+                        <div class="form-grid-2">
+                            <div class="form-group">
+                                <label class="form-label" for="form-pay-status">Payment Status</label>
+                                <select class="form-select" id="form-pay-status">
+                                    <option value="PAID">Paid</option>
+                                    <option value="PENDING">Pending</option>
+                                    <option value="OVERDUE">Overdue</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="form-pay-method">Payment Method</label>
+                                <select class="form-select" id="form-pay-method">
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="POS / Card">POS / Card</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="Online Gateway">Online Gateway</option>
+                                    <option value="Cheque">Cheque</option>
+                                    <option value="Mobile Money">Mobile Money</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="form-notes">Notes / Terms</label>
+                            <textarea class="form-textarea" id="form-notes" rows="3" placeholder="Add payment terms, delivery notes, or any additional information..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" data-card="items">
+                    <div class="card-header" onclick="toggleCard('items')">
+                        <div class="card-header-left">
+                            <div class="card-header-icon"><i data-lucide="package"></i></div>
+                            <span class="card-header-title">Item Lines</span>
+                        </div>
+                        <div class="card-header-toggle" id="toggle-items"><i data-lucide="chevron-down"></i></div>
+                    </div>
+                    <div class="card-body open" id="card-items">
+                        <div class="form-group">
+                            <label class="form-label" for="form-prod-desc">Item Description</label>
+                            <input type="text" class="form-input" id="form-prod-desc" placeholder="e.g., Organic Hybrid Maize Bag (50kg)">
+                        </div>
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label class="form-label" for="form-prod-price">Unit Price</label>
+                                <input type="number" class="form-input" id="form-prod-price" value="0" min="0" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="form-prod-qty">Quantity</label>
+                                <input type="number" class="form-input" id="form-prod-qty" value="1" min="1" step="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">&nbsp;</label>
+                                <button type="button" class="btn btn-secondary btn-block" id="action-append-item"><i data-lucide="plus"></i>Add Item</button>
+                            </div>
+                        </div>
+                        <div class="item-list" id="sidebar-item-list">
+                            <div class="item-empty">No items added yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" data-card="adjustments">
+                    <div class="card-header" onclick="toggleCard('adjustments')">
+                        <div class="card-header-left">
+                            <div class="card-header-icon"><i data-lucide="calculator"></i></div>
+                            <span class="card-header-title">Adjustments</span>
+                        </div>
+                        <div class="card-header-toggle" id="toggle-adjustments"><i data-lucide="chevron-down"></i></div>
+                    </div>
+                    <div class="card-body open" id="card-adjustments">
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label class="form-label" for="form-discount-pct">Discount %</label>
+                                <input type="number" class="form-input" id="form-discount-pct" value="0" min="0" max="100" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="form-tax-pct">VAT / Tax %</label>
+                                <input type="number" class="form-input" id="form-tax-pct" value="0" min="0" max="100" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="form-shipping-fee">Shipping</label>
+                                <input type="number" class="form-input" id="form-shipping-fee" value="0" min="0" step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" data-card="history">
+                    <div class="card-header" onclick="toggleCard('history')">
+                        <div class="card-header-left">
+                            <div class="card-header-icon"><i data-lucide="history"></i></div>
+                            <span class="card-header-title">Saved History</span>
+                        </div>
+                        <div class="card-header-toggle" id="toggle-history"><i data-lucide="chevron-down"></i></div>
+                    </div>
+                    <div class="card-body open" id="card-history">
+                        <div class="form-group history-search">
+                            <input type="text" class="form-input" id="history-search" placeholder="Search history...">
+                        </div>
+                        <ul class="history-list" id="history-log-list">
+                            <li class="history-empty">No saved receipts yet</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <button type="button" class="btn btn-primary btn-block btn-lg" id="action-compile-pdf"><i data-lucide="download"></i>Download PDF</button>
+                <div class="btn-group" style="margin-top: var(--space-3);">
+                    <button type="button" class="btn btn-success" id="action-print-native" style="flex:1;"><i data-lucide="printer"></i>Print</button>
+                    <button type="button" class="btn btn-ghost" id="action-reset-sheet" style="flex:1;"><i data-lucide="rotate-ccw"></i>Reset</button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-workspace">
+            <div class="workspace-header">
+                <h2><i data-lucide="eye"></i>Live Preview</h2>
+                <div class="workspace-actions">
+                    <button class="btn btn-secondary btn-sm" id="action-export-json"><i data-lucide="file-json"></i>Export JSON</button>
+                    <button class="btn btn-secondary btn-sm" id="action-export-csv"><i data-lucide="file-spreadsheet"></i>Export CSV</button>
+                </div>
+            </div>
+            <div class="document-wrapper">
+                <div id="receipt-print-canvas">
+                    <div class="receipt-header">
+                        <div class="receipt-brand">
+                            <img id="view-brand-logo" class="receipt-brand-logo" src="" alt="Brand Logo" style="display:none;">
+                            <h2 class="receipt-brand-name" id="view-brand-title">---</h2>
+                            <p class="receipt-brand-sub" id="view-brand-sub">---</p>
+                        </div>
+                        <div class="receipt-meta">
+                            <h3 class="receipt-doc-type" id="view-doc-type-head">SALES RECEIPT</h3>
+                            <p class="receipt-serial" id="view-serial-stamp">REF-0000-0000</p>
+                            <span class="receipt-status paid" id="view-status-badge"><i data-lucide="check-circle-2"></i>PAID</span>
+                        </div>
+                    </div>
+                    <div class="receipt-info-strip">
+                        <div class="receipt-info-block">
+                            <label>Target Client / Customer</label>
+                            <div class="value" id="view-client-label">---</div>
+                        </div>
+                        <div class="receipt-info-block right">
+                            <label>Issued Date, Time & Channel</label>
+                            <div class="value" id="view-date-label">--/--/----</div>
+                            <div class="sub-value" id="view-channel-label">Method: Bank Transfer</div>
+                        </div>
+                    </div>
+                    <table class="receipt-table">
+                        <thead>
+                            <tr>
+                                <th>Item Specification</th>
+                                <th class="center" style="width:10%;">Qty</th>
+                                <th class="numeric" style="width:18%;">Unit Rate</th>
+                                <th class="numeric" style="width:18%;">Subtotal</th>
+                                <th class="no-print" style="width:5%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="view-table-rows">
+                            <tr><td colspan="5" class="empty-state">No item lines committed. Use sidebar controls to add rows.</td></tr>
+                        </tbody>
+                    </table>
+                    <div class="receipt-summary">
+                        <div class="receipt-notes">
+                            <label>Notes & Terms</label>
+                            <p id="view-notes">No additional notes.</p>
+                        </div>
+                        <div class="receipt-totals">
+                            <div class="receipt-totals-row"><span>Subtotal:</span><span class="amount"><span class="curr-symbol">₦</span><span id="view-sum-subtotal">0.00</span></span></div>
+                            <div class="receipt-totals-row discount"><span>Discount:</span><span class="amount">-<span class="curr-symbol">₦</span><span id="view-sum-discount">0.00</span></span></div>
+                            <div class="receipt-totals-row"><span>VAT / Tax:</span><span class="amount">+<span class="curr-symbol">₦</span><span id="view-sum-tax">0.00</span></span></div>
+                            <div class="receipt-totals-row"><span>Shipping:</span><span class="amount">+<span class="curr-symbol">₦</span><span id="view-sum-shipping">0.00</span></span></div>
+                            <div class="receipt-totals-row grand-total"><span class="label">Grand Total:</span><span class="amount"><span class="curr-symbol">₦</span><span id="view-sum-total">0.00</span></span></div>
+                        </div>
+                    </div>
+                    <div class="receipt-footer">
+                        <p>This official transaction statement is issued by the certified business entity above.<br>All digital copies hold legal authenticity. Thank you for your business.</p>
+                        <div class="stamp"><i data-lucide="shield-check"></i>Verified Digital Document</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar"><i data-lucide="menu"></i></button>
+
+    <script>
+    // ============================================
+    // RECEIPTPRO — ENTERPRISE DOCUMENT STUDIO
+    // Production-Ready Receipt Generator
+    // ============================================
+
+    (function() {
+        'use strict';
+
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+        const AppState = {
+            items: [],
+            history: [],
+            currency: '₦',
+            logoData: '',
+            logoName: '',
+            editingHistoryIndex: -1,
+
+            get serial() {
+                return document.getElementById('view-serial-stamp')?.textContent || '';
+            },
+
+            get subtotal() {
+                return this.items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            },
+
+            get discountAmount() {
+                const pct = parseFloat(document.getElementById('form-discount-pct')?.value) || 0;
+                return this.subtotal * (pct / 100);
+            },
+
+            get taxAmount() {
+                const pct = parseFloat(document.getElementById('form-tax-pct')?.value) || 0;
+                return (this.subtotal - this.discountAmount) * (pct / 100);
+            },
+
+            get shippingAmount() {
+                return parseFloat(document.getElementById('form-shipping-fee')?.value) || 0;
+            },
+
+            get grandTotal() {
+                return (this.subtotal - this.discountAmount) + this.taxAmount + this.shippingAmount;
+            }
+        };
+
+        // ============================================
+        // DOM REFERENCES (cached for performance)
+        // ============================================
+        const DOM = {};
+
+        function cacheDOM() {
+            const ids = [
+                'setup-brand-name', 'setup-brand-sub', 'setup-doc-type', 'setup-currency',
+                'setup-theme-color', 'setup-brand-logo', 'theme-color-value', 'logo-trigger',
+                'logo-preview', 'logo-preview-img', 'logo-preview-name', 'logo-remove',
+                'form-client-name', 'form-pay-status', 'form-pay-method', 'form-notes',
+                'form-prod-desc', 'form-prod-price', 'form-prod-qty', 'form-discount-pct',
+                'form-tax-pct', 'form-shipping-fee', 'action-append-item', 'sidebar-item-list',
+                'history-search', 'history-log-list', 'action-compile-pdf', 'action-print-native',
+                'action-reset-sheet', 'action-export-json', 'action-export-csv', 'sidebar',
+                'sidebar-toggle', 'view-brand-logo', 'view-brand-title', 'view-brand-sub',
+                'view-doc-type-head', 'view-serial-stamp', 'view-status-badge', 'view-client-label',
+                'view-date-label', 'view-channel-label', 'view-table-rows', 'view-notes',
+                'view-sum-subtotal', 'view-sum-discount', 'view-sum-tax', 'view-sum-shipping',
+                'view-sum-total', 'toast-container', 'loading-overlay', 'modal-confirm',
+                'modal-confirm-title', 'modal-confirm-desc', 'modal-confirm-cancel', 'modal-confirm-ok',
+                'modal-edit', 'modal-edit-client', 'modal-edit-status', 'modal-edit-method',
+                'modal-edit-notes', 'modal-edit-cancel', 'modal-edit-save'
+            ];
+            ids.forEach(id => { DOM[id] = document.getElementById(id); });
+        }
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        const Utils = {
+            formatCurrency(amount, symbol) {
+                return symbol + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            },
+
+            formatDate(date = new Date()) {
+                return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            },
+
+            formatDateTime(date = new Date()) {
+                return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) + 
+                       ' at ' + date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            },
+
+            generateSerial() {
+                const timestamp = Date.now().toString(36).toUpperCase();
+                const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+                return `REF-${timestamp}-${random}`;
+            },
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            },
+
+            debounce(fn, delay) {
+                let timeout;
+                return (...args) => {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => fn(...args), delay);
+                };
+            },
+
+            sanitizeFilename(name) {
+                return name.replace(/[^a-zA-Z0-9_-]/g, '_').substring(0, 50);
+            }
+        };
+
+        // ============================================
+        // TOAST NOTIFICATION SYSTEM
+        // ============================================
+        const Toast = {
+            show(message, type = 'success', duration = 4000) {
+                const container = DOM['toast-container'];
+                if (!container) return;
+
+                const icons = {
+                    success: 'check-circle-2',
+                    error: 'x-circle',
+                    warning: 'alert-triangle'
+                };
+
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `
+                    <div class="toast-icon"><i data-lucide="${icons[type]}"></i></div>
+                    <div class="toast-content"><strong>${type.charAt(0).toUpperCase() + type.slice(1)}</strong><span>${Utils.escapeHtml(message)}</span></div>
+                    <button class="toast-close" aria-label="Close notification"><i data-lucide="x"></i></button>
+                `;
+
+                toast.querySelector('.toast-close').addEventListener('click', () => this.dismiss(toast));
+                container.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.add('show');
+                    lucide.createIcons({ nodes: [toast] });
+                });
+
+                if (duration > 0) {
+                    setTimeout(() => this.dismiss(toast), duration);
+                }
+
+                return toast;
+            },
+
+            dismiss(toast) {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }
+        };
+
+        // ============================================
+        // MODAL SYSTEM
+        // ============================================
+        const Modal = {
+            confirm(title, message, onConfirm, confirmText = 'Confirm', danger = true) {
+                const overlay = DOM['modal-confirm'];
+                const titleEl = DOM['modal-confirm-title'];
+                const descEl = DOM['modal-confirm-desc'];
+                const okBtn = DOM['modal-confirm-ok'];
+
+                if (titleEl) titleEl.innerHTML = `<i data-lucide="alert-circle"></i><span>${Utils.escapeHtml(title)}</span>`;
+                if (descEl) descEl.textContent = message;
+                if (okBtn) {
+                    okBtn.textContent = confirmText;
+                    okBtn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
+                }
+
+                overlay.classList.add('active');
+                lucide.createIcons({ nodes: [overlay] });
+
+                const cleanup = () => {
+                    overlay.classList.remove('active');
+                    okBtn.removeEventListener('click', handleConfirm);
+                    DOM['modal-confirm-cancel'].removeEventListener('click', handleCancel);
+                    overlay.removeEventListener('click', handleOverlay);
+                };
+
+                const handleConfirm = () => { cleanup(); onConfirm(); };
+                const handleCancel = () => cleanup();
+                const handleOverlay = (e) => { if (e.target === overlay) cleanup(); };
+
+                okBtn.addEventListener('click', handleConfirm);
+                DOM['modal-confirm-cancel'].addEventListener('click', handleCancel);
+                overlay.addEventListener('click', handleOverlay);
+            },
+
+            edit(receipt, index, onSave) {
+                const overlay = DOM['modal-edit'];
+                DOM['modal-edit-client'].value = receipt.client || '';
+                DOM['modal-edit-status'].value = receipt.status || 'PAID';
+                DOM['modal-edit-method'].value = receipt.method || 'Bank Transfer';
+                DOM['modal-edit-notes'].value = receipt.notes || '';
+
+                overlay.classList.add('active');
+
+                const cleanup = () => {
+                    overlay.classList.remove('active');
+                    DOM['modal-edit-save'].removeEventListener('click', handleSave);
+                    DOM['modal-edit-cancel'].removeEventListener('click', handleCancel);
+                    overlay.removeEventListener('click', handleOverlay);
+                };
+
+                const handleSave = () => {
+                    onSave({
+                        client: DOM['modal-edit-client'].value,
+                        status: DOM['modal-edit-status'].value,
+                        method: DOM['modal-edit-method'].value,
+                        notes: DOM['modal-edit-notes'].value
+                    });
+                    cleanup();
+                };
+
+                const handleCancel = () => cleanup();
+                const handleOverlay = (e) => { if (e.target === overlay) cleanup(); };
+
+                DOM['modal-edit-save'].addEventListener('click', handleSave);
+                DOM['modal-edit-cancel'].addEventListener('click', handleCancel);
+                overlay.addEventListener('click', handleOverlay);
+            }
+        };
+
+        // ============================================
+        // LOADING OVERLAY
+        // ============================================
+        const Loading = {
+            show(text = 'Processing...') {
+                const el = DOM['loading-overlay'];
+                if (el) {
+                    el.querySelector('.loading-text').textContent = text;
+                    el.classList.add('active');
+                }
+            },
+            hide() {
+                const el = DOM['loading-overlay'];
+                if (el) el.classList.remove('active');
+            }
+        };
+
+        // ============================================
+        // LOCAL STORAGE
+        // ============================================
+        const Storage = {
+            KEYS: {
+                STATE: 'receiptpro_active_state_v2',
+                HISTORY: 'receiptpro_history_log_v2',
+                SETTINGS: 'receiptpro_settings_v2'
+            },
+
+            save(key, data) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(data));
+                    return true;
+                } catch (e) {
+                    console.warn('Storage save failed:', e);
+                    Toast.show('Storage limit reached. Some data may not be saved.', 'warning');
+                    return false;
+                }
+            },
+
+            load(key, defaultValue = null) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : defaultValue;
+                } catch (e) {
+                    console.warn('Storage load failed:', e);
+                    return defaultValue;
+                }
+            },
+
+            remove(key) {
+                try { localStorage.removeItem(key); } catch (e) {}
+            }
+        };
+
+        // ============================================
+        // CARD COLLAPSE SYSTEM
+        // ============================================
+        window.toggleCard = function(cardId) {
+            const body = document.getElementById(`card-${cardId}`);
+            const toggle = document.getElementById(`toggle-${cardId}`);
+            if (body && toggle) {
+                body.classList.toggle('open');
+                toggle.classList.toggle('rotated');
+            }
+        };
+
+        // ============================================
+        // RENDER FUNCTIONS
+        // ============================================
+        const Renderer = {
+            sidebarItems() {
+                const container = DOM['sidebar-item-list'];
+                if (!container) return;
+
+                if (AppState.items.length === 0) {
+                    container.innerHTML = '<div class="item-empty">No items added yet</div>';
+                    return;
+                }
+
+                container.innerHTML = AppState.items.map((item, index) => `
+                    <div class="item-row">
+                        <div class="item-row-desc" title="${Utils.escapeHtml(item.desc)}">${Utils.escapeHtml(item.desc)}</div>
+                        <div class="item-row-qty">${item.qty}</div>
+                        <div class="item-row-price">${AppState.currency}${item.price.toLocaleString(undefined, {minimumFractionDigits:2})}</div>
+                        <div class="item-row-subtotal">${AppState.currency}${(item.price * item.qty).toLocaleString(undefined, {minimumFractionDigits:2})}</div>
+                        <button class="item-row-delete" onclick="App.deleteItem(${index})" title="Remove item" aria-label="Remove ${Utils.escapeHtml(item.desc)}"><i data-lucide="trash-2"></i></button>
+                    </div>
+                `).join('');
+
+                lucide.createIcons({ nodes: [container] });
+            },
+
+            previewTable() {
+                const tbody = DOM['view-table-rows'];
+                if (!tbody) return;
+
+                if (AppState.items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No item lines committed. Use sidebar controls to add rows.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = AppState.items.map((item, index) => `
+                    <tr style="background-color: ${index % 2 === 0 ? '#ffffff' : '#fafafa'};">
+                        <td style="font-weight:600; color:#0f172a;">${Utils.escapeHtml(item.desc)}</td>
+                        <td class="center">${item.qty}</td>
+                        <td class="numeric">${AppState.currency}${item.price.toLocaleString(undefined, {minimumFractionDigits:2})}</td>
+                        <td class="numeric" style="font-weight:700;">${AppState.currency}${(item.price * item.qty).toLocaleString(undefined, {minimumFractionDigits:2})}</td>
+                        <td class="no-print" style="text-align:center;">
+                            <button class="item-row-delete" onclick="App.deleteItem(${index})" title="Remove item" aria-label="Remove ${Utils.escapeHtml(item.desc)}"><i data-lucide="trash-2"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+                lucide.createIcons({ nodes: [tbody] });
+            },
+
+            previewMeta() {
+                const brandName = DOM['setup-brand-name']?.value?.trim() || 'Business Entity Name';
+                const brandSub = DOM['setup-brand-sub']?.value?.trim() || 'Storefront Location & Address';
+                const docType = DOM['setup-doc-type']?.value || 'SALES RECEIPT';
+                const client = DOM['form-client-name']?.value?.trim() || 'Guest Customer';
+                const status = DOM['form-pay-status']?.value || 'PAID';
+                const method = DOM['form-pay-method']?.value || 'Bank Transfer';
+                const notes = DOM['form-notes']?.value?.trim() || 'No additional notes.';
+                const themeColor = DOM['setup-theme-color']?.value || '#3b82f6';
+
+                AppState.currency = DOM['setup-currency']?.value || '₦';
+
+                if (DOM['view-brand-title']) DOM['view-brand-title'].textContent = brandName;
+                if (DOM['view-brand-sub']) DOM['view-brand-sub'].textContent = brandSub;
+                if (DOM['view-doc-type-head']) {
+                    DOM['view-doc-type-head'].textContent = docType;
+                    DOM['view-doc-type-head'].style.color = themeColor;
+                }
+                if (DOM['view-client-label']) DOM['view-client-label'].textContent = client;
+                if (DOM['view-channel-label']) DOM['view-channel-label'].textContent = `Method: ${method}`;
+                if (DOM['view-notes']) DOM['view-notes'].textContent = notes;
+
+                if (DOM['view-status-badge']) {
+                    const statusConfig = {
+                        'PAID': { class: 'paid', icon: 'check-circle-2' },
+                        'PENDING': { class: 'pending', icon: 'clock' },
+                        'OVERDUE': { class: 'overdue', icon: 'alert-circle' }
+                    };
+                    const config = statusConfig[status] || statusConfig['PAID'];
+                    DOM['view-status-badge'].className = `receipt-status ${config.class}`;
+                    DOM['view-status-badge'].innerHTML = `<i data-lucide="${config.icon}"></i>${status}`;
+                    lucide.createIcons({ nodes: [DOM['view-status-badge']] });
+                }
+
+                document.querySelectorAll('.curr-symbol').forEach(el => el.textContent = AppState.currency);
+            },
+
+            previewCalculations() {
+                const fmt = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+
+                if (DOM['view-sum-subtotal']) DOM['view-sum-subtotal'].textContent = AppState.subtotal.toLocaleString(undefined, fmt);
+                if (DOM['view-sum-discount']) DOM['view-sum-discount'].textContent = AppState.discountAmount.toLocaleString(undefined, fmt);
+                if (DOM['view-sum-tax']) DOM['view-sum-tax'].textContent = AppState.taxAmount.toLocaleString(undefined, fmt);
+                if (DOM['view-sum-shipping']) DOM['view-sum-shipping'].textContent = AppState.shippingAmount.toLocaleString(undefined, fmt);
+                if (DOM['view-sum-total']) DOM['view-sum-total'].textContent = AppState.grandTotal.toLocaleString(undefined, fmt);
+            },
+
+            history(searchTerm = '') {
+                const list = DOM['history-log-list'];
+                if (!list) return;
+
+                let filtered = AppState.history;
+                if (searchTerm) {
+                    const term = searchTerm.toLowerCase();
+                    filtered = AppState.history.filter(h => 
+                        (h.client || '').toLowerCase().includes(term) ||
+                        (h.serial || '').toLowerCase().includes(term)
+                    );
+                }
+
+                if (filtered.length === 0) {
+                    list.innerHTML = searchTerm 
+                        ? '<li class="history-empty">No matching receipts found</li>'
+                        : '<li class="history-empty">No saved receipts yet</li>';
+                    return;
+                }
+
+                list.innerHTML = filtered.map((item, index) => `
+                    <li class="history-item" onclick="App.loadHistory(${AppState.history.indexOf(item)})">
+                        <div class="history-item-icon"><i data-lucide="file-text"></i></div>
+                        <div class="history-item-info">
+                            <strong>${Utils.escapeHtml(item.serial)} — ${Utils.escapeHtml(item.client || 'Guest')}</strong>
+                            <small>${item.date} | ${item.currency}${item.total}</small>
+                        </div>
+                        <div class="history-item-actions" onclick="event.stopPropagation()">
+                            <button onclick="App.editHistory(${AppState.history.indexOf(item)})" title="Edit receipt"><i data-lucide="edit-2"></i></button>
+                            <button class="danger" onclick="App.deleteHistory(${AppState.history.indexOf(item)})" title="Delete receipt"><i data-lucide="trash-2"></i></button>
+                        </div>
+                    </li>
+                `).join('');
+
+                lucide.createIcons({ nodes: [list] });
+            },
+
+            all() {
+                this.previewMeta();
+                this.previewTable();
+                this.previewCalculations();
+                this.sidebarItems();
+                this.history();
+            }
+        };
+
+        // ============================================
+        // APP ACTIONS
+        // ============================================
+        const App = {
+            init() {
+                cacheDOM();
+                this.bindEvents();
+                this.loadState();
+                this.initSerialAndDate();
+                Renderer.all();
+                lucide.createIcons();
+            },
+
+            initSerialAndDate() {
+                if (DOM['view-serial-stamp']) DOM['view-serial-stamp'].textContent = Utils.generateSerial();
+                if (DOM['view-date-label']) DOM['view-date-label'].textContent = Utils.formatDateTime();
+            },
+
+            bindEvents() {
+                // Form inputs - live sync
+                const liveInputs = [
+                    'setup-brand-name', 'setup-brand-sub', 'setup-doc-type', 'setup-currency',
+                    'setup-theme-color', 'form-client-name', 'form-pay-status', 'form-pay-method',
+                    'form-notes', 'form-discount-pct', 'form-tax-pct', 'form-shipping-fee'
+                ];
+
+                liveInputs.forEach(id => {
+                    const el = DOM[id];
+                    if (el) {
+                        el.addEventListener('input', () => {
+                            Renderer.previewMeta();
+                            Renderer.previewCalculations();
+                            this.saveState();
+                        });
+                    }
+                });
+
+                // Theme color display
+                if (DOM['setup-theme-color'] && DOM['theme-color-value']) {
+                    DOM['setup-theme-color'].addEventListener('input', (e) => {
+                        DOM['theme-color-value'].textContent = e.target.value.toUpperCase();
+                    });
+                }
+
+                // Logo upload
+                if (DOM['setup-brand-logo']) {
+                    DOM['setup-brand-logo'].addEventListener('change', (e) => this.handleLogoUpload(e));
+                }
+
+                if (DOM['logo-remove']) {
+                    DOM['logo-remove'].addEventListener('click', () => this.removeLogo());
+                }
+
+                // Add item
+                if (DOM['action-append-item']) {
+                    DOM['action-append-item'].addEventListener('click', () => this.addItem());
+                }
+
+                // History search
+                if (DOM['history-search']) {
+                    DOM['history-search'].addEventListener('input', Utils.debounce((e) => {
+                        Renderer.history(e.target.value);
+                    }, 300));
+                }
+
+                // Actions
+                if (DOM['action-compile-pdf']) {
+                    DOM['action-compile-pdf'].addEventListener('click', () => this.downloadPDF());
+                }
+                if (DOM['action-print-native']) {
+                    DOM['action-print-native'].addEventListener('click', () => window.print());
+                }
+                if (DOM['action-reset-sheet']) {
+                    DOM['action-reset-sheet'].addEventListener('click', () => this.resetSheet());
+                }
+                if (DOM['action-export-json']) {
+                    DOM['action-export-json'].addEventListener('click', () => this.exportJSON());
+                }
+                if (DOM['action-export-csv']) {
+                    DOM['action-export-csv'].addEventListener('click', () => this.exportCSV());
+                }
+
+                // Mobile sidebar
+                if (DOM['sidebar-toggle']) {
+                    DOM['sidebar-toggle'].addEventListener('click', () => {
+                        DOM['sidebar'].classList.toggle('open');
+                    });
+                }
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey) {
+                        if (e.key === 'p') {
+                            e.preventDefault();
+                            window.print();
+                        }
+                        if (e.key === 'Enter' && document.activeElement?.id === 'form-prod-desc') {
+                            e.preventDefault();
+                            this.addItem();
+                        }
+                    }
+                });
+            },
+
+            handleLogoUpload(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                if (!file.type.startsWith('image/')) {
+                    Toast.show('Please upload an image file', 'error');
+                    return;
+                }
+
+                if (file.size > 2 * 1024 * 1024) {
+                    Toast.show('Logo must be under 2MB', 'warning');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    AppState.logoData = evt.target.result;
+                    AppState.logoName = file.name;
+
+                    if (DOM['logo-preview-img']) DOM['logo-preview-img'].src = AppState.logoData;
+                    if (DOM['logo-preview-name']) DOM['logo-preview-name'].textContent = file.name;
+                    if (DOM['logo-preview']) DOM['logo-preview'].style.display = 'flex';
+                    if (DOM['logo-trigger']) DOM['logo-trigger'].style.display = 'none';
+
+                    if (DOM['view-brand-logo']) {
+                        DOM['view-brand-logo'].src = AppState.logoData;
+                        DOM['view-brand-logo'].style.display = 'block';
+                    }
+
+                    this.saveState();
+                    Toast.show('Logo uploaded successfully');
+                };
+                reader.onerror = () => Toast.show('Failed to read logo file', 'error');
+                reader.readAsDataURL(file);
+            },
+
+            removeLogo() {
+                AppState.logoData = '';
+                AppState.logoName = '';
+
+                if (DOM['logo-preview']) DOM['logo-preview'].style.display = 'none';
+                if (DOM['logo-trigger']) DOM['logo-trigger'].style.display = 'flex';
+                if (DOM['setup-brand-logo']) DOM['setup-brand-logo'].value = '';
+                if (DOM['view-brand-logo']) DOM['view-brand-logo'].style.display = 'none';
+
+                this.saveState();
+                Toast.show('Logo removed');
+            },
+
+            addItem() {
+                const desc = DOM['form-prod-desc']?.value?.trim();
+                const price = parseFloat(DOM['form-prod-price']?.value);
+                const qty = parseInt(DOM['form-prod-qty']?.value);
+
+                if (!desc || desc.length < 2) {
+                    Toast.show('Please enter a valid item description', 'warning');
+                    DOM['form-prod-desc']?.focus();
+                    return;
+                }
+
+                if (isNaN(price) || price < 0) {
+                    Toast.show('Unit price must be zero or higher', 'warning');
+                    DOM['form-prod-price']?.focus();
+                    return;
+                }
+
+                if (isNaN(qty) || qty < 1) {
+                    Toast.show('Quantity must be at least 1', 'warning');
+                    DOM['form-prod-qty']?.focus();
+                    return;
+                }
+
+                AppState.items.push({ desc, price, qty });
+
+                // Clear inputs
+                if (DOM['form-prod-desc']) DOM['form-prod-desc'].value = '';
+                if (DOM['form-prod-price']) DOM['form-prod-price'].value = '0';
+                if (DOM['form-prod-qty']) DOM['form-prod-qty'].value = '1';
+                if (DOM['form-prod-desc']) DOM['form-prod-desc'].focus();
+
+                Renderer.all();
+                this.saveState();
+                Toast.show(`Added: ${desc}`);
+            },
+
+            deleteItem(index) {
+                if (index < 0 || index >= AppState.items.length) return;
+                const item = AppState.items[index];
+                Modal.confirm('Remove Item', `Remove "${item.desc}" from the receipt?`, () => {
+                    AppState.items.splice(index, 1);
+                    Renderer.all();
+                    this.saveState();
+                    Toast.show('Item removed');
+                }, 'Remove', true);
+            },
+
+            resetSheet() {
+                Modal.confirm('Reset Document', 'This will clear all items and reset the form. Continue?', () => {
+                    AppState.items = [];
+                    if (DOM['form-client-name']) DOM['form-client-name'].value = 'Walk-in Customer';
+                    if (DOM['form-discount-pct']) DOM['form-discount-pct'].value = '0';
+                    if (DOM['form-tax-pct']) DOM['form-tax-pct'].value = '0';
+                    if (DOM['form-shipping-fee']) DOM['form-shipping-fee'].value = '0';
+                    if (DOM['form-notes']) DOM['form-notes'].value = '';
+
+                    this.initSerialAndDate();
+                    Renderer.all();
+                    Storage.remove(Storage.KEYS.STATE);
+                    Toast.show('Document reset successfully');
+                }, 'Reset', true);
+            },
+
+            downloadPDF() {
+                if (AppState.items.length === 0) {
+                    Toast.show('Add at least one item before downloading', 'warning');
+                    return;
+                }
+
+                Loading.show('Generating PDF...');
+
+                const canvas = document.getElementById('receipt-print-canvas');
+                const brandName = Utils.sanitizeFilename(DOM['setup-brand-name']?.value || 'Document');
+                const serial = DOM['view-serial-stamp']?.textContent || 'receipt';
+
+                const opt = {
+                    margin: [0.3, 0.3, 0.3, 0.3],
+                    filename: `${brandName}_${serial}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2.5, useCORS: true, logging: false },
+                    jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+                };
+
+                html2pdf().set(opt).from(canvas).save().then(() => {
+                    this.saveToHistory();
+                    Loading.hide();
+                    Toast.show('PDF downloaded successfully!');
+                    this.initSerialAndDate();
+                }).catch(err => {
+                    Loading.hide();
+                    console.error('PDF generation failed:', err);
+                    Toast.show('PDF generation failed. Please try again.', 'error');
+                });
+            },
+
+            saveToHistory() {
+                const receipt = {
+                    serial: DOM['view-serial-stamp']?.textContent || '',
+                    client: DOM['form-client-name']?.value?.trim() || 'Guest',
+                    status: DOM['form-pay-status']?.value || 'PAID',
+                    method: DOM['form-pay-method']?.value || 'Bank Transfer',
+                    total: AppState.grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                    currency: AppState.currency,
+                    date: Utils.formatDateTime(),
+                    items: [...AppState.items],
+                    brandName: DOM['setup-brand-name']?.value || '',
+                    brandSub: DOM['setup-brand-sub']?.value || '',
+                    docType: DOM['setup-doc-type']?.value || '',
+                    discountPct: DOM['form-discount-pct']?.value || '0',
+                    taxPct: DOM['form-tax-pct']?.value || '0',
+                    shippingFee: DOM['form-shipping-fee']?.value || '0',
+                    notes: DOM['form-notes']?.value || '',
+                    themeColor: DOM['setup-theme-color']?.value || '#3b82f6',
+                    logoData: AppState.logoData
+                };
+
+                AppState.history.unshift(receipt);
+                if (AppState.history.length > 50) AppState.history.pop();
+
+                Storage.save(Storage.KEYS.HISTORY, AppState.history);
+                Renderer.history();
+            },
+
+            loadHistory(index) {
+                const receipt = AppState.history[index];
+                if (!receipt) return;
+
+                Modal.confirm('Load Receipt', `Load receipt ${receipt.serial}? Current data will be replaced.`, () => {
+                    AppState.items = receipt.items ? [...receipt.items] : [];
+
+                    if (DOM['setup-brand-name']) DOM['setup-brand-name'].value = receipt.brandName || '';
+                    if (DOM['setup-brand-sub']) DOM['setup-brand-sub'].value = receipt.brandSub || '';
+                    if (DOM['setup-doc-type']) DOM['setup-doc-type'].value = receipt.docType || 'SALES RECEIPT';
+                    if (DOM['form-client-name']) DOM['form-client-name'].value = receipt.client || '';
+                    if (DOM['form-pay-status']) DOM['form-pay-status'].value = receipt.status || 'PAID';
+                    if (DOM['form-pay-method']) DOM['form-pay-method'].value = receipt.method || 'Bank Transfer';
+                    if (DOM['form-discount-pct']) DOM['form-discount-pct'].value = receipt.discountPct || '0';
+                    if (DOM['form-tax-pct']) DOM['form-tax-pct'].value = receipt.taxPct || '0';
+                    if (DOM['form-shipping-fee']) DOM['form-shipping-fee'].value = receipt.shippingFee || '0';
+                    if (DOM['form-notes']) DOM['form-notes'].value = receipt.notes || '';
+                    if (DOM['setup-theme-color']) DOM['setup-theme-color'].value = receipt.themeColor || '#3b82f6';
+                    if (DOM['theme-color-value']) DOM['theme-color-value'].textContent = (receipt.themeColor || '#3b82f6').toUpperCase();
+
+                    if (receipt.logoData) {
+                        AppState.logoData = receipt.logoData;
+                        if (DOM['view-brand-logo']) {
+                            DOM['view-brand-logo'].src = receipt.logoData;
+                            DOM['view-brand-logo'].style.display = 'block';
+                        }
+                        if (DOM['logo-preview-img']) DOM['logo-preview-img'].src = receipt.logoData;
+                        if (DOM['logo-preview']) DOM['logo-preview'].style.display = 'flex';
+                        if (DOM['logo-trigger']) DOM['logo-trigger'].style.display = 'none';
+                    } else {
+                        this.removeLogo();
+                    }
+
+                    if (DOM['view-serial-stamp']) DOM['view-serial-stamp'].textContent = receipt.serial || Utils.generateSerial();
+                    if (DOM['view-date-label']) DOM['view-date-label'].textContent = receipt.date || Utils.formatDateTime();
+
+                    Renderer.all();
+                    this.saveState();
+                    Toast.show('Receipt loaded from history');
+
+                    // Close mobile sidebar
+                    if (window.innerWidth <= 1024 && DOM['sidebar']) {
+                        DOM['sidebar'].classList.remove('open');
+                    }
+                }, 'Load', false);
+            },
+
+            editHistory(index) {
+                const receipt = AppState.history[index];
+                if (!receipt) return;
+
+                AppState.editingHistoryIndex = index;
+
+                Modal.edit(receipt, index, (updates) => {
+                    AppState.history[index] = { ...receipt, ...updates };
+                    Storage.save(Storage.KEYS.HISTORY, AppState.history);
+                    Renderer.history();
+                    Toast.show('Receipt updated');
+                });
+            },
+
+            deleteHistory(index) {
+                const receipt = AppState.history[index];
+                Modal.confirm('Delete Receipt', `Permanently delete receipt ${receipt.serial}?`, () => {
+                    AppState.history.splice(index, 1);
+                    Storage.save(Storage.KEYS.HISTORY, AppState.history);
+                    Renderer.history();
+                    Toast.show('Receipt deleted from history');
+                }, 'Delete', true);
+            },
+
+            exportJSON() {
+                if (AppState.items.length === 0) {
+                    Toast.show('Add items before exporting', 'warning');
+                    return;
+                }
+
+                const data = {
+                    receipt: {
+                        serial: DOM['view-serial-stamp']?.textContent,
+                        date: DOM['view-date-label']?.textContent,
+                        brand: DOM['setup-brand-name']?.value,
+                        client: DOM['form-client-name']?.value,
+                        status: DOM['form-pay-status']?.value,
+                        method: DOM['form-pay-method']?.value,
+                        currency: AppState.currency,
+                        items: AppState.items,
+                        subtotal: AppState.subtotal,
+                        discount: AppState.discountAmount,
+                        tax: AppState.taxAmount,
+                        shipping: AppState.shippingAmount,
+                        total: AppState.grandTotal,
+                        notes: DOM['form-notes']?.value
+                    },
+                    exportedAt: new Date().toISOString()
+                };
+
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `receipt_${Utils.sanitizeFilename(data.receipt.serial)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                Toast.show('JSON exported successfully');
+            },
+
+            exportCSV() {
+                if (AppState.items.length === 0) {
+                    Toast.show('Add items before exporting', 'warning');
+                    return;
+                }
+
+                const headers = ['Receipt Serial', 'Date', 'Brand', 'Client', 'Status', 'Method', 'Item Description', 'Quantity', 'Unit Price', 'Subtotal', 'Discount', 'Tax', 'Shipping', 'Grand Total'];
+                const rows = AppState.items.map(item => [
+                    DOM['view-serial-stamp']?.textContent || '',
+                    DOM['view-date-label']?.textContent || '',
+                    DOM['setup-brand-name']?.value || '',
+                    DOM['form-client-name']?.value || '',
+                    DOM['form-pay-status']?.value || '',
+                    DOM['form-pay-method']?.value || '',
+                    item.desc,
+                    item.qty,
+                    item.price,
+                    item.price * item.qty,
+                    AppState.discountAmount,
+                    AppState.taxAmount,
+                    AppState.shippingAmount,
+                    AppState.grandTotal
+                ]);
+
+                const csv = [headers, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g, '\"')}"`).join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `receipt_${Utils.sanitizeFilename(DOM['view-serial-stamp']?.textContent || 'export')}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+
+                Toast.show('CSV exported successfully');
+            },
+
+            saveState() {
+                const state = {
+                    brandName: DOM['setup-brand-name']?.value || '',
+                    brandSub: DOM['setup-brand-sub']?.value || '',
+                    docType: DOM['setup-doc-type']?.value || '',
+                    currency: DOM['setup-currency']?.value || '₦',
+                    themeColor: DOM['setup-theme-color']?.value || '#3b82f6',
+                    logoData: AppState.logoData,
+                    logoName: AppState.logoName,
+                    clientName: DOM['form-client-name']?.value || '',
+                    payStatus: DOM['form-pay-status']?.value || '',
+                    payMethod: DOM['form-pay-method']?.value || '',
+                    notes: DOM['form-notes']?.value || '',
+                    discountPct: DOM['form-discount-pct']?.value || '0',
+                    taxPct: DOM['form-tax-pct']?.value || '0',
+                    shippingFee: DOM['form-shipping-fee']?.value || '0',
+                    items: AppState.items,
+                    serial: DOM['view-serial-stamp']?.textContent || '',
+                    date: DOM['view-date-label']?.textContent || ''
+                };
+                Storage.save(Storage.KEYS.STATE, state);
+            },
+
+            loadState() {
+                const state = Storage.load(Storage.KEYS.STATE);
+                if (state) {
+                    if (DOM['setup-brand-name']) DOM['setup-brand-name'].value = state.brandName || '';
+                    if (DOM['setup-brand-sub']) DOM['setup-brand-sub'].value = state.brandSub || '';
+                    if (DOM['setup-doc-type']) DOM['setup-doc-type'].value = state.docType || 'SALES RECEIPT';
+                    if (DOM['setup-currency']) DOM['setup-currency'].value = state.currency || '₦';
+                    if (DOM['setup-theme-color']) DOM['setup-theme-color'].value = state.themeColor || '#3b82f6';
+                    if (DOM['theme-color-value']) DOM['theme-color-value'].textContent = (state.themeColor || '#3b82f6').toUpperCase();
+                    if (DOM['form-client-name']) DOM['form-client-name'].value = state.clientName || '';
+                    if (DOM['form-pay-status']) DOM['form-pay-status'].value = state.payStatus || 'PAID';
+                    if (DOM['form-pay-method']) DOM['form-pay-method'].value = state.payMethod || 'Bank Transfer';
+                    if (DOM['form-notes']) DOM['form-notes'].value = state.notes || '';
+                    if (DOM['form-discount-pct']) DOM['form-discount-pct'].value = state.discountPct || '0';
+                    if (DOM['form-tax-pct']) DOM['form-tax-pct'].value = state.taxPct || '0';
+                    if (DOM['form-shipping-fee']) DOM['form-shipping-fee'].value = state.shippingFee || '0';
+                    if (state.items) AppState.items = [...state.items];
+                    if (state.serial && DOM['view-serial-stamp']) DOM['view-serial-stamp'].textContent = state.serial;
+                    if (state.date && DOM['view-date-label']) DOM['view-date-label'].textContent = state.date;
+
+                    if (state.logoData) {
+                        AppState.logoData = state.logoData;
+                        AppState.logoName = state.logoName || '';
+                        if (DOM['view-brand-logo']) {
+                            DOM['view-brand-logo'].src = state.logoData;
+                            DOM['view-brand-logo'].style.display = 'block';
+                        }
+                        if (DOM['logo-preview-img']) DOM['logo-preview-img'].src = state.logoData;
+                        if (DOM['logo-preview']) DOM['logo-preview'].style.display = 'flex';
+                        if (DOM['logo-trigger']) DOM['logo-trigger'].style.display = 'none';
+                        if (DOM['logo-preview-name']) DOM['logo-preview-name'].textContent = state.logoName || 'logo';
+                    }
+                }
+
+                const history = Storage.load(Storage.KEYS.HISTORY, []);
+                AppState.history = history;
+            }
+        };
+
+        // Expose to global scope for inline handlers
+        window.App = App;
+
+        // Initialize on DOM ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => App.init());
+        } else {
+            App.init();
+        }
+    })();
+    </script>
+</body>
+</html>
